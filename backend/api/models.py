@@ -34,15 +34,15 @@ class Lead(models.Model):
         ('other', 'Other'),
     ]
 
-    source = models.CharField(max_length=50, choices=SOURCE_CHOICES, default='linkedin')
+    source = models.CharField(max_length=50, choices=SOURCE_CHOICES, default='linkedin', db_index=True)
     name = models.CharField(max_length=255, blank=True, null=True)
     company = models.CharField(max_length=255, blank=True, null=True)
     title = models.CharField(max_length=255, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
     signal_text = models.TextField()
-    confidence_score = models.FloatField(blank=True, null=True)
-    contacted = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+    confidence_score = models.FloatField(blank=True, null=True, db_index=True)
+    contacted = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     def __str__(self):
         return f"{self.name or 'Unknown'} ({self.company or 'No Company'}) - {self.source}"
@@ -58,9 +58,9 @@ class Subscription(models.Model):
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='subscription')
-    stripe_customer_id = models.CharField(max_length=255, blank=True, null=True)
-    stripe_subscription_id = models.CharField(max_length=255, blank=True, null=True)
-    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='inactive')
+    stripe_customer_id = models.CharField(max_length=255, blank=True, null=True, db_index=True)
+    stripe_subscription_id = models.CharField(max_length=255, blank=True, null=True, db_index=True)
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='inactive', db_index=True)
     credits_per_month = models.IntegerField(default=0)
     current_period_end = models.DateTimeField(blank=True, null=True)
 
@@ -72,7 +72,7 @@ class CreditTransaction(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='credit_transactions')
     amount = models.IntegerField()  # e.g., -1 for lead enrichment, +500 for monthly refresh/purchase
     description = models.CharField(max_length=255)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     def __str__(self):
         return f"{self.user.username}: {self.amount} ({self.description})"
